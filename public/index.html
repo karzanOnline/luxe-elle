@@ -1,0 +1,86 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#ffffff">
+  <meta name="description" content="按品牌、昵称、款式或货号搜索奢侈品，比较不同国家和地区的标价与退税后估价。">
+  <meta name="robots" content="noindex,nofollow,noarchive">
+  <meta name="referrer" content="no-referrer">
+  <title>luxe elle</title>
+  <link rel="icon" href="assets/bow.svg">
+  <link rel="preload" href="assets/bow.svg" as="image">
+  <link rel="stylesheet" href="styles.css">
+  <script src="inventory.js" defer></script>
+  <script src="quotes.js" defer></script>
+  <script src="supplement.js" defer></script>
+  <script src="updates.js" defer></script>
+  <script src="rebates.js" defer></script>
+  <script src="catalog.js" defer></script>
+  <script src="color_codes.js" defer></script>
+  <script src="variants.js" defer></script>
+  <script src="pricing.js" defer></script>
+  <script src="previews.js" defer></script>
+  <script src="app.js" defer></script>
+</head>
+<body>
+  <svg class="symbols" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+    <symbol id="i-bookmark" viewBox="0 0 24 24"><path d="M6 4a1 1 0 0 1 1-1h10a1 1 0 0 1 1 1v17l-6-4-6 4z"/></symbol>
+    <symbol id="i-world" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9.5"/><ellipse cx="12" cy="12" rx="4.2" ry="9.5"/><path d="M2.5 12h19"/></symbol>
+    <symbol id="i-down" viewBox="0 0 24 24"><path d="m5 9 7 7 7-7"/></symbol>
+    <symbol id="i-search" viewBox="0 0 24 24"><circle cx="10.6" cy="10.6" r="7.65"/><path d="m16.1 16.1 5.1 5.1"/></symbol>
+    <symbol id="i-x" viewBox="0 0 24 24"><path d="m5.5 5.5 13 13m0-13-13 13"/></symbol>
+    <symbol id="i-menu" viewBox="0 0 24 24"><path d="M2.5 6h19m-19 6h19m-19 6h13"/></symbol>
+    <symbol id="i-arrow" viewBox="0 0 24 24"><path d="M4 12h16m-6.5-6.5L20 12l-6.5 6.5"/></symbol>
+    <symbol id="i-link" viewBox="0 0 24 24"><path d="M6 18 18 6M6 6h12v12"/></symbol>
+    <symbol id="i-check" viewBox="0 0 24 24"><path d="M4 12.5 9.5 18 20 6"/></symbol>
+    <symbol id="i-glint" viewBox="0 0 24 28"><path fill="currentColor" stroke="none" d="M12 0C13 10 14.5 12 24 14 14.5 15.5 13 18 12 28 11 18 9.5 15.5 0 14 9.5 12 11 10 12 0Z"/></symbol>
+  </svg>
+
+  <header class="wrap">
+    <button data-guide aria-label="比价说明"><svg class="icon"><use href="#i-world"/></svg><span>比价说明</span></button>
+    <button class="logo" data-home aria-label="luxe elle 首页">luxe elle</button>
+    <button data-mine aria-label="我的心动"><svg class="icon"><use href="#i-bookmark"/></svg><span>我的心动</span></button>
+  </header>
+  <main>
+    <section class="intro" aria-label="全球奢品比价">
+      <h1 aria-label="luxe elle">
+        <span aria-hidden="true">luxe</span><img src="assets/bow.svg" alt=""><span aria-hidden="true">elle</span>
+      </h1>
+      <form role="search" id="search" autocomplete="off">
+        <svg class="icon"><use href="#i-search"/></svg>
+        <input type="search" id="query" enterkeyhint="search" placeholder="搜索品牌、款式昵称或货号" aria-label="搜索品牌、款式昵称或货号" maxlength="100" aria-controls="suggestions" aria-autocomplete="list">
+        <button type="button" id="clear" hidden aria-label="清空搜索"><svg class="icon"><use href="#i-x"/></svg></button>
+        <button type="submit">全球比价<svg class="icon"><use href="#i-arrow"/></svg></button>
+        <div id="suggestions" hidden></div>
+      </form>
+      <div id="quick"></div>
+    </section>
+    <div class="shelf" id="shelf">
+      <div class="wrap">
+        <div id="controls">
+          <div id="categories" aria-label="按品类筛选"></div>
+          <label class="select" id="yearFilter" hidden>
+            <select id="year" aria-label="按官网系列年份筛选"></select>
+            <svg class="icon"><use href="#i-down"/></svg>
+          </label>
+          <label class="select">
+            <span id="brandLabel" aria-hidden="true">全部品牌</span>
+            <select id="brand" aria-label="按品牌筛选"><option value="">全部品牌</option></select>
+            <svg class="icon"><use href="#i-down"/></svg>
+          </label>
+        </div>
+        <div id="results" aria-live="polite"></div>
+      </div>
+    </div>
+  </main>
+  <footer class="wrap">
+    <span>© luxe elle</span>
+    <button id="fx" data-guide>读取中行牌价中…</button>
+    <button data-guide>价格与退税说明<svg class="icon"><use href="#i-link"/></svg></button>
+  </footer>
+  <dialog id="detail" aria-labelledby="detailTitle"></dialog>
+  <dialog id="guide" aria-labelledby="guideTitle"></dialog>
+  <div id="toast" role="status" hidden></div>
+</body>
+</html>

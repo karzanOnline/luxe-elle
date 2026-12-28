@@ -1,0 +1,33 @@
+<svg viewBox="0 0 240 180" xmlns="http://www.w3.org/2000/svg">
+  <defs>
+    <linearGradient id="silk" x1=".35" y1=".06" x2=".6" y2="1">
+      <stop stop-color="#ffc9d7"/><stop offset=".18" stop-color="#ffedf2"/><stop offset=".36" stop-color="#ffcbda"/>
+      <stop offset=".68" stop-color="#f4a3bc"/><stop offset=".83" stop-color="#ffcbdb"/><stop offset="1" stop-color="#d77094"/>
+    </linearGradient>
+    <linearGradient id="fold" x1="0" y1="0" x2=".95" y2=".12">
+      <stop stop-color="#f5adc1"/><stop offset=".37" stop-color="#ee96b1"/><stop offset=".6" stop-color="#ffe7ee"/>
+      <stop offset=".86" stop-color="#ef9eb8"/><stop offset="1" stop-color="#cf678e"/>
+    </linearGradient>
+    <linearGradient id="lining" x2=".8" y2=".3">
+      <stop stop-color="#cb6587"/><stop offset=".41" stop-color="#f298b0"/><stop offset=".75" stop-color="#dc7091"/><stop offset="1" stop-color="#a73763"/>
+    </linearGradient>
+    <linearGradient id="knot" x2=".96" y2=".28">
+      <stop stop-color="#dc7694"/><stop offset=".23" stop-color="#fbb6c7"/><stop offset=".47" stop-color="#ffebf0"/><stop offset=".78" stop-color="#fdb1ca"/><stop offset="1" stop-color="#d26a8b"/>
+    </linearGradient>
+    <g id="ribbon">
+      <path d="M112 66C102 102 61 128 21 137L45 146L41 167C87 152 109 114 122 74Z" fill="url(#fold)" stroke="#e892ab" stroke-width=".8"/>
+      <path d="M116 73C104 110 74 142 44 155Q46 152 46 146L39 143Q88 131 116 73" fill="#fff4f7" opacity=".24"/>
+      <path d="M111 80C85 81 41 111 19 94C6 84 10 32 18 20C28 4 67 19 107 52L122 65Z" fill="url(#silk)" stroke="#de86a4"/>
+      <path d="M116 69C86 63 49 62 22 78C11 85 17 99 36 99Q56 100 113 79Z" fill="url(#lining)"/>
+      <path d="M113 65Q61 31 24 39C65 39 78 60 111 69" fill="#fff3f8" opacity=".55"/>
+      <path d="M112 66C84 68 56 56 35 58Q57 59 109 73Z" fill="#d47294" opacity=".48"/>
+      <path d="M114 74C84 72 45 91 29 92C68 90 88 74 113 78" fill="#ffdbe3" opacity=".81"/>
+      <path d="M108 55C68 23 33 8 22 20M106 80Q44 106 25 96" fill="none" stroke="#fff3f8" stroke-width="1.35"/>
+    </g>
+  </defs>
+  <g transform="rotate(-5 120 85)">
+    <use href="#ribbon"/><use href="#ribbon" transform="translate(240 0) scale(-1 1)"/>
+    <path d="M106 50Q116 45 131 49C138 53 139 76 132 85Q120 89 108 85Q100 74 106 50Z" fill="url(#knot)" stroke="#de89a5"/>
+    <path d="M108 51Q115 47 130 50" fill="none" stroke="#fff6f8" stroke-width="1.4"/>
+  </g>
+</svg>
