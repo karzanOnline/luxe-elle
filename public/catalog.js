@@ -168,14 +168,24 @@ function officialPrice(brand,[market,price,link,shop]) {
   if(/%3cmarket%3e|%7bmarket%7d/i.test(url.pathname))return false;
   if(market==='sy'||shop==='sanya')return market==='sy'&&shop==='sanya'&&shops.sanya.slice(2).includes(url.hostname);
   if(shop) return market==='kr' && shops[shop]?.slice(2).includes(url.hostname);
+  if(brand==='buccellati'){
+    const language=url.pathname.split('/')[1];
+    return /^[a-z]{2}_[a-z]{2}$/.test(language)&&language.endsWith('_'+market)&&
+      url.hostname===(market==='cn'?'www.buccellati.com.cn':'www.buccellati.com');
+  }
   return domains[brand]?.some(base=>url.hostname===base || url.hostname.endsWith('.'+base));
 }
 
 const catalog = [];
 const bySku = new Map();
 const codeKey = code => code.toUpperCase().replace(/[^A-Z0-9]/g,'');
+function sameReference(item,quote){
+  return officialPrice(item.brand,quote)&&(item.brand!=='buccellati'||
+    new URL(quote[2]).pathname.toLowerCase().endsWith('-'+item.sku.toLowerCase()+'.html'));
+}
 function register(item) {
   if(!Object.hasOwn(houses,item.brand) || !item.name || !item.sku) return;
+  if(['lv','dior'].includes(item.brand)&&item.type==='首饰')return;
   const types=item.brand==='moncler'?['羽绒服']:item.brand==='burberry'?['包袋','围巾','成衣']:['首饰','包袋','腕表','围巾'];
   if(['miu','chanel','lv'].includes(item.brand))types.push('鞋履');
   if(item.brand==='miu')types.push('发夹');
@@ -187,7 +197,7 @@ function register(item) {
     if(!/绒|羊毛|羊驼|马海毛|wool|cashmere/i.test(desc)&&/真丝|丝质|蚕丝|丝绸|斜纹|silk|twill/i.test(desc))return;
   }
   const key=item.brand+'-'+codeKey(item.sku);
-  const ok=item.prices.filter(row=>officialPrice(item.brand,row));
+  const ok=item.prices.filter(row=>sameReference(item,row));
   if(!ok.some(row=>row[0]==='cn')) return;
   if(item.brand==='chanel'&&item.type==='首饰'){
     const link=ok.find(row=>row[0]==='cn')[2];
@@ -226,7 +236,7 @@ for (const [key, rows] of Object.entries(regionalPrices)) {
   for(const [region,pair] of Object.entries(rows)) {
     if(!Array.isArray(pair)||item.prices.some(p=>p[0]===region))continue;
     const quote=[region,...pair];
-    if(officialPrice(item.brand,quote)) item.prices.push(quote);
+    if(sameReference(item,quote)) item.prices.push(quote);
   }
 }
 
@@ -238,7 +248,7 @@ if(typeof catalogueUpdates!=='undefined'){
   }
   function applyQuote(key,quote){
     const item=bySku.get(key);
-    if(!item || quote[0]==='cn' || !officialPrice(item.brand,quote))return;
+    if(!item || quote[0]==='cn' || !sameReference(item,quote))return;
     const i=item.prices.findIndex(q=>q[0]===quote[0]&&q[3]===quote[3]);
     if(i<0)item.prices.push(quote);
     else item.prices[i]=quote;

@@ -112,7 +112,7 @@ function discount(item,region,shop,amount,enabled) {
   if(amount<min) return [0,'未达退税门槛'];
   return [amount*tax/(100+tax),`税率 ${tax}% · 费前`];
 }
-function compare(item,rates,channel='all',enabled=true,overrides={}) {
+function compare(item,rates,channel='all',enabled=true,overrides={},destination='') {
   const valid=[],missing=[];
   for(const [region,price,url,shop,listPrice] of item.prices) {
     if(region!=='cn' && ((channel==='duty'&&!shop)||(channel==='retail'&&shop))) continue;
@@ -135,5 +135,5 @@ function compare(item,rates,channel='all',enabled=true,overrides={}) {
   const others=Array.from(cheapest.values()).slice(0,5);
   const best=others.length&&others[0].cny<mainland.cny?others[0]:mainland;
   const uncertain=valid.some(r=>r.region!==best.region&&r.high>r.refund&&(r.price-r.high)*r.rate/100<best.cny);
-  return {mainland,others,best,missing,uncertain,count:cheapest.size,save:mainland.cny-best.cny};
+  return {mainland,others,best,local:cheapest.get(destination),missing,uncertain,count:cheapest.size,save:mainland.cny-best.cny};
 }

@@ -12,6 +12,8 @@ const saved=new Set(read('saved').filter(k=>byId.has(k)));
 let visits=read('visits').filter(k=>byId.has(k)), searches=read('queries').filter(t=>typeof t==='string');
 const year=$('#year'),query=$('#query'),brand=$('#brand'),results=$('#results'),dialog=$('#detail'),guide=$('#guide');
 let category='',bagType='',term='',mine=false,limit=12,active=null,channel='all',includeTax=true;
+const where=$('#where');
+let destination='',collection='',expanded=false,rankData=[],rankRates,rankRegion,rankRevision=0,receiptRevision=0;
 let forex=null,loading=false,timer,refreshTimer;
 const html=x=>String(x??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const icon=i=>`<svg class="icon" aria-hidden="true"><use href="#i-${i}"/></svg>`;
@@ -65,11 +67,12 @@ const localPictures={
 for(const p of catalog){
   p.bagTags=bagTags(p);
   p.subtypes=p.type==='鞋履'?shoeTags(p):p.bagTags;
+  p.menu=classify(p);
   p.archived=p.brand==='chanel'&&['AS2908-B24799-U9397','AS3618-B09750-U8389'].includes(p.sku);
   const [label,cn,alias]=houses[p.brand];
   p.tokens=[label,cn,...alias.split(' '),p.brand].map(clean);
   const extra=[
-    ...p.subtypes,
+    ...p.subtypes,...p.menu.series,...p.menu.tags,
     p.archived?'杜马 杜玛 Duma双肩包 Duma背包 backpack':'',
     p.subtypes.includes('乐福鞋')?'乐福 勒福鞋 洛福鞋 loafer loafers':'',
     p.type==='发夹'?'头夹 边夹 hairclip':'',
@@ -97,8 +100,9 @@ const previewFor=p=>previewSources[p.brand+'-'+codeKey(p.sku)];
 const order=[...catalog].sort((a,b)=>(priority.get(a.id)??99)-(priority.get(b.id)??99)||Number(Boolean(b.prices[1]))-Number(Boolean(a.prices[1]))||
   Number(Boolean(previewFor(b)))-Number(Boolean(previewFor(a)))||b.prices.length-a.prices.length);
 const emptyBrands=Object.keys(houses).filter(k=>!catalog.some(p=>p.brand===k));
-const fits=p=>(!year.value||String(p.year)===year.value)&&(!category||category===p.type)&&(!brand.value||brand.value===p.brand)&&(!bagType||p.subtypes.includes(bagType));
+const fits=p=>(!year.value||String(p.year)===year.value)&&(!category||category===p.type)&&(!brand.value||brand.value===p.brand)&&passesMenu(p);
 function bagFilters(base){
+  if(brand.value&&category)return brandMenu(base);
   if(!['包袋','鞋履'].includes(category))return '';
   const menu=category==='鞋履'?shoeTypes:bagTypes;
   const tags=new Set(base.filter(p=>p.type===category&&(!year.value||String(p.year)===year.value)).flatMap(p=>p.subtypes));
@@ -149,6 +153,7 @@ function picture(p,compact=false){
     image=image.replace('.christiandior.cn/','.christiandior.com/');
     if(image.endsWith('&scale=1'))image=image.split('?')[0]+'?wid=450&hei=500&qlt=83';
   }
+  if(p.brand==='buccellati'&&!image&&!previewFor(p))return '<span class="photo reference"><span>'+html(p.menu.series[0]||'Buccellati')+'</span><small>'+html(p.sku)+'</small><small>官网图片暂缺</small></span>';
   if(!image&&!previewFor(p)&&!chineseNames[p.id])return `<span class="photo placeholder"><span>${html(houses[p.brand][0])}</span><small>${html(p.sku)}</small></span>`;
   const src=localPictures[p.id]?`assets/products/${localPictures[p.id]}.webp`:
     previewFor(p)||image||`assets/products/${p.id}.webp`;
@@ -167,7 +172,17 @@ document.addEventListener('error',e=>{
     if(src.includes('.com/content/dam/')){img.src=src.replace('.com/content/dam/','.cn/content/dam/');return}
     if(src.includes('.cn/content/dam/')){img.src=src.replace('.cn/content/dam/','.com/content/dam/');return}
   }
-  img.hidden=true;img.nextElementSibling.hidden=false;
+  const ref=img.nextElementSibling;
+  const info=img.closest('[data-detail]'),p=info?byId.get(info.dataset.detail):active;
+  if(!ref)return;
+  const parent=img.parentElement;
+  parent.classList.add('reference');
+  const series=document.createElement('span');
+  series.textContent=p?.menu.series[0]||p?.type||'';
+  const msg=document.createElement('small');
+  msg.textContent='官网图片暂缺';
+  ref.hidden=false;
+  parent.replaceChildren(series,ref,msg);
 },true);
 function favoriteButton(p){
   const liked=saved.has(p.id);
@@ -225,10 +240,124 @@ dialog.addEventListener('submit',e=>{
   if(e.target.id!=='slip')return;
   e.preventDefault();
   const entries=Array.from(new FormData(e.target)).filter(([,v])=>v!=='').map(([r,v])=>[r,Number(v)]);
-  refundSlips.set(active.id,Object.fromEntries(entries));
+  receiptRevision++;refundSlips.set(active.id,Object.fromEntries(entries));
   detail();dialog.scrollTop=0;
 });
-function card(p){
+function passesMenu(p){
+  return (!bagType||(brand.value?p.menu.tags:p.subtypes).includes(bagType))&&
+    (!collection||p.menu.series.includes(collection));
+}
+function reconcileMenu(items){
+  if(!category){bagType=collection='';return}
+  if(collection&&!items.some(p=>p.menu.series.includes(collection)))collection='';
+  if(bagType&&!items.some(p=>passesMenu(p)))bagType='';
+}
+function brandMenu(base){
+  const items=base.filter(p=>p.type===category&&(!year.value||String(p.year)===year.value));
+  const tags=new Set(items.filter(p=>!collection||p.menu.series.includes(collection)).flatMap(p=>p.menu.tags));
+  const names=new Set(items.filter(p=>!bagType||p.menu.tags.includes(bagType)).flatMap(p=>p.menu.series));
+  const b=brand.value;
+  const sortTags=category==='首饰'?jewelsByBrand[b]||jewels:category==='包袋'?shapes[b]:category==='鞋履'?shoeTypes.map(e=>e[0]):Object.keys(fashionTypes[category]||{});
+  const sortNames=(seriesTests[b]?.[category]||[]).map(e=>e[0]);
+  function group(field,label,options,current,sorted){
+    if(!options.size)return '';
+    const list=[...new Set([...sorted.filter(t=>options.has(t)),...options])];
+    if(options.size===1&&!current&&field==='bag'&&items.every(p=>p.menu.tags.includes(list[0])))return '';
+    return '<div class="menu-group"><h3>'+label+'</h3><div>'+['',...list].map(v=>
+      '<button data-'+field+'="'+html(v)+'" aria-pressed="'+(current===v)+'">'+html(v||'全部')+'</button>').join('')+'</div></div>';
+  }
+  const markup=group('bag','品类',tags,bagType,sortTags)+group('collection','系列',names,collection,sortNames);
+  if(!markup)return '';
+  const example=items.find(p=>passesMenu(p)&&(previewFor(p)||localPictures[p.id]||chineseNames[p.id]));
+  const pictureLink=example?'<button data-detail="'+example.id+'" class="menu-picture" aria-label="查看'+html(example.name)+'">'+picture(example)+'</button>':'';
+  return '<div class="house-menu" role="group" aria-label="'+html(houses[b][1]+departmentLabel(b,category))+'">'+pictureLink+markup+'</div>';
+}
+function tripFocus(p,cn,local,others){
+  if(!destination)return '';
+  const name=markets[destination][0],place=flag(destination)+name;
+  if(!local)return '<p class="place-note">'+place+' · 当前款式或渠道暂无可换算的报价</p>';
+  const saving=Math.round(cn.cny-local.cny);
+  const msg=saving===0?'与内地同价':(saving>0?'比内地省 ':'比内地贵 ')+money(Math.abs(saving));
+  const extra=others.includes(local)?'':'<div class="quotes extra-price">'+rowView(local,cn,false)+'</div>';
+  return '<div class="place-note">'+place+'预计到手 <strong>'+money(local.cny)+'</strong> · '+msg+'</div>'+extra;
+}
+function renderTrip(){
+  document.body.classList.add('compact');
+  $('#whereLabel').innerHTML=flag(destination)+markets[destination][0];
+  where.value=destination;
+  if(rankRates!==forex?.rates||rankRegion!==destination||rankRevision!==receiptRevision){
+    rankData=rankedDestination(catalog,destination,forex?.rates,refundSlips);
+    rankRates=forex?.rates;rankRegion=destination;rankRevision=receiptRevision;
+  }
+  const leaders=$('#leaders');
+  const chosen=rankData.find(b=>b.brand===brand.value)||rankData[0];
+  if(!chosen){
+    $('#controls').hidden=true;leaders.innerHTML='';
+    results.innerHTML='<div class="empty">'+(!forex&&destination!=='sy'?(loading?'正在读取汇率…':'暂时无法换算，请稍后刷新。'):'目前没有查到比内地便宜的同款。')+'</div>';
+    return;
+  }
+  const b=chosen.brand,rows=chosen.rows;
+  brand.value=b;
+  $('#brandLabel').textContent=houses[b][1];
+  for(const option of brand.options)option.hidden=!rankData.some(r=>r.brand===option.value);
+  const pos=rankData.indexOf(chosen);
+  const list=expanded?rankData:rankData.slice(0,4);
+  if(!expanded&&pos>3)list[3]=chosen;
+  leaders.innerHTML='<div class="rank-list">'+list.map(r=>`
+    <button data-rank="${r.brand}" aria-pressed="${b===r.brand}">
+      <i>${String(rankData.indexOf(r)+1).padStart(2,'0')}</i>
+      <span>${houses[r.brand][1]}<small>最高省 <b>${money(r.best)}</b></small></span>
+    </button>`).join('')+'</div>'+
+    (rankData.length>4?'<button data-expand aria-expanded="'+expanded+'">'+(expanded?'收起排名':'查看全部 '+rankData.length+' 个品牌')+icon('down')+'</button>':'');
+  const types=departments[b].filter(t=>rows.some(r=>r.p.type===t));
+  if(!types.includes(category)){category=rows[0].p.type;bagType=collection=year.value=''}
+  $('#categories').innerHTML=types.map(t=>`<button data-type="${t}" aria-pressed="${category===t}">${departmentLabel(b,t)}</button>`).join('');
+  const categoryItems=rows.filter(r=>r.p.type===category).map(r=>r.p);
+  reconcileMenu(categoryItems);
+  const years=[...new Set(categoryItems.filter(passesMenu).map(p=>p.year).filter(Boolean))].sort((a,b)=>b-a);
+  const previous=Number(year.value);
+  $('#yearFilter').hidden=!years.length;
+  year.innerHTML='<option value="">系列年份</option>'+years.map(n=>`<option value="${n}" ${n===previous?'selected':''}>${n} 年</option>`).join('');
+  const top=topStyles(rows,fits);
+  const name=houses[b][1]+' · '+departmentLabel(b,category);
+  results.innerHTML=`<section>
+    <div class="sectiontitle"><h2>${name}<small>价差 TOP ${top.length}</small></h2></div>
+    ${brandMenu(categoryItems)}
+    <div class="trip-caption"><span>同款取最省的配色，最多展示 50 款。</span><button data-guide>${fxLabel()}</button></div>
+    <div class="grid">${top.map((row,i)=>card(row.p,row,i+1)).join('')}</div>
+    </section>`;
+  syncQuery();
+}
+function switchDestination(region){
+  if(!region){reset();return}
+  term=query.value=category=collection=bagType=brand.value=year.value='';
+  destination=where.value=region;expanded=mine=false;limit=12;
+  suggestions.hidden=true;syncQuery();render();window.scrollTo(0,0);
+}
+function chooseHouse(key){
+  brand.value=key;
+  category=bagType=collection=year.value='';limit=12;
+  if(key&&!destination&&!mine){
+    const matches=matchesFor(term,order.filter(p=>p.brand===key));
+    category=departments[key].find(t=>matches.some(p=>p.type===t))||'';
+  }
+  render();
+}
+
+function card(p,ranked=null,position=0){
+  if(ranked){
+    const {local,mainland,save}=ranked;
+    const localLabel=markets[local.region][0]+(local.shop?'免税':'到手');
+    return `<article class="card" data-position="${position}">
+      <button class="open" data-detail="${p.id}">
+        ${picture(p)}<span class="rank-num">${String(position).padStart(2,'0')}</span>
+        <span class="card-line"><strong>${html(p.sku)}</strong></span>
+        <span class="name">${html(cardName(p))}</span>
+        ${p.brand==='buccellati'?'<span class="material">'+html(p.spec)+'</span>':''}
+        <span class="primary"><b>≈ ${money(local.cny)}</b><span>${flag(local.region)}${localLabel}</span></span>
+        <span class="ref">内地 ${money(mainland.price)}<em>省 ${money(save)}</em></span>
+      </button></article>`;
+  }
   const dutyOnly=dutySearch(term);
   const {best,others,mainland,save,missing,uncertain}=compare(p,forex?.rates,dutyOnly?'duty':'all',true,refundSlips.get(p.id));
   const variants=choices(p,dutyOnly);
@@ -238,35 +367,45 @@ function card(p){
       ${picture(p)}
       <span class="card-line"><strong>${html(houses[p.brand][0])}</strong>${colorCount(variants,p)}</span>
       <span class="name">${html(cardName(p))}</span>
+      ${p.brand==='buccellati'?'<span class="material">'+html(p.spec)+'</span>':''}
       <span class="primary"><b>${others.length?'≈ ':''}${money(best.cny)}</b><span>${flag(best.region)}${label}</span></span>
       <span class="ref">${others.length?`内地 ${money(mainland.price)}${Math.round(save)>0?`<em>省 ${money(save)}</em>`:' · 内地更低'}`:missing.length?(loading?'正在换算':'汇率暂缺'):'暂无其他地区报价'}</span>
     </button>
   </article>`;
 }
-const grid=items=>`<div class="grid">${items.map(card).join('')}</div>`;
+const grid=items=>`<div class="grid">${items.map(p=>card(p)).join('')}</div>`;
 function recentMarkup(){
   return searches.length?`<div class="terms"><span>最近搜过</span>${searches.slice(0,4).map(t=>`<button data-search="${html(t)}">${html(t)}</button>`).join('')}</div>`:'';
 }
 function render(){
+  const trip=!!destination;
+  document.body.classList.toggle('travel',trip);
+  for(const el of document.querySelectorAll('[data-mode]'))el.setAttribute('aria-pressed',String(el.dataset.mode===(trip?'trip':'search')));
+  $('#trip').hidden=!trip;
+  $('#search').hidden=trip;
+  $('#controls').hidden=false;
+  $('[data-mine]').classList.toggle('has-likes',saved.size>0);
+  if(trip){renderTrip();return}
 
   const recent=onePerStyle([...saved].reverse().concat(visits).map(k=>byId.get(k)).filter(Boolean));
   // Derive available facets from matching, priced SKUs before grouping by style.
   const matches=matchesFor(term,mine?recent:order);
   const available=matches.filter(p=>!brand.value||p.brand===brand.value);
-  const types=['首饰','包袋','腕表','围巾','鞋履','发夹','羽绒服','成衣'].filter(k=>available.some(p=>p.type===k));
-  if(category&&!types.includes(category)){category='';bagType=''}
+  const types=(departments[brand.value]||['首饰','包袋','腕表','围巾','鞋履','发夹','羽绒服','成衣']).filter(k=>available.some(p=>p.type===k));
+  if(!types.includes(category)){category='';bagType=collection=''}
+  if(brand.value&&types.length===1)category=types[0];
   const selected=available.filter(p=>!category||p.type===category);
-  if(!selected.some(p=>p.subtypes.includes(bagType)))bagType='';
-  const byBag=selected.filter(p=>!bagType||p.subtypes.includes(bagType));
+  reconcileMenu(selected);
+  const byBag=selected.filter(passesMenu);
   const years=[...new Set(byBag.map(p=>p.year).filter(Boolean))].sort((a,b)=>b-a);
   const prior=Number(year.value);
   $('#yearFilter').hidden=!years.length;
   year.innerHTML='<option value="">系列年份</option>'+years.map(n=>`<option value="${n}" ${n===prior?'selected':''}>${n} 年</option>`).join('');
   const filtered=Boolean(term||category||brand.value||year.value);
   const tabs=$('#categories');
-  tabs.innerHTML=(types.length>1?['',...types]:types).map(k=>`<button data-type="${k}" aria-pressed="${category===k||types.length===1}">${k||'全部'}</button>`).join('');
+  tabs.innerHTML=(types.length>1?['',...types]:types).map(k=>`<button data-type="${k}" aria-pressed="${category===k||types.length===1}">${departmentLabel(brand.value,k)||'全部'}</button>`).join('');
   for(const option of brand.options){
-    if(!option.value)continue;
+    if(!option.value){option.hidden=false;continue}
     option.hidden=!matches.some(p=>p.brand===option.value)&&option.value!==brand.value;
   }
   $('body').classList.toggle('compact',filtered||mine);
@@ -314,15 +453,24 @@ function syncQuery(){
   const url=new URL(location.href);
   if(term)url.searchParams.set('q',term);
   else url.searchParams.delete('q');
+  if(destination){
+    url.searchParams.set('to',destination);
+    for(const [key,v] of Object.entries({brand:brand.value,category,kind:bagType,series:collection,year:year.value}))v?url.searchParams.set(key,v):url.searchParams.delete(key);
+  }else for(const key of ['to','brand','category','kind','series','year'])url.searchParams.delete(key);
   if(url.href!==location.href&&url.protocol.startsWith('http'))history.replaceState(null,'',url);
 }
 function search(t){
+  if(destination){destination=brand.value=''}
+  if(t.trim()!==term)category=collection=bagType=year.value='';
+  if(!t.trim()&&term)brand.value='';
   if(t.trim()&&brand.value&&!matchesFor(t,order).some(p=>p.brand===brand.value))brand.value='';
-  query.value=term=t.trim();remember(term);syncQuery();suggestions.hidden=true;mine=false;limit=12;render();
+  query.value=term=t.trim();remember(term);syncQuery();suggestions.hidden=true;mine=false;limit=12;
+  const house=term&&Object.keys(houses).find(key=>[key,houses[key][0],houses[key][1],...houses[key][2].split(' ')].some(v=>norm(v)===norm(term)));
+  if(house)chooseHouse(house);else render();
   window.scrollTo(0,0);
 }
 function reset(toMine=false){
-  term=query.value=category=bagType=year.value=brand.value='';mine=toMine;
+  destination=collection=term=query.value=category=bagType=year.value=brand.value='';mine=toMine;
   syncQuery();limit=12;suggestions.hidden=true;render();window.scrollTo(0,0);
 }
 function toggleLike(k){
@@ -338,7 +486,7 @@ function rowView(r,mainland,winner){
   const delta=Math.round(mainland.price-r.cny);
   const source=shop?shops[shop][0]:region==='cn'?'品牌官网':'品牌门店';
   const raw=forex?.rates[currency];
-  return `<div class="quote ${winner?'winner':''}">
+  return `<div class="quote ${region===destination?'picked ' : ''}${winner?'winner':''}">
     <div><strong>${flag(region)}${markets[region][0]}</strong><small>${link(url,source)}</small></div>
     <div>${r.listPrice>r.price?`<small><s>${money(r.listPrice,currency)}</s></small>`:''}<b>${money(price,currency)}</b><small>${currency==='CNY'?'人民币':raw?.isk?`${raw.cny} ÷ ${raw.isk}`:raw?`汇率 ${raw.raw} / 100`:'汇率暂缺'}</small></div>
     <div><b>${refund?'−'+money(refund,currency):'—'}</b><small>${html(rule)}</small></div>
@@ -348,7 +496,7 @@ function rowView(r,mainland,winner){
 const closeBtn=`<button class="close" data-close aria-label="关闭">${icon('x')}</button>`;
 function detail(){
   const p=active;
-  const {best,others,mainland,save,missing,count,uncertain}=compare(p,forex?.rates,channel,includeTax,refundSlips.get(p.id));
+  const {best,others,mainland,save,missing,count,uncertain,local}=compare(p,forex?.rates,channel,includeTax,refundSlips.get(p.id),destination);
   const title=p.archived?markets[best.region][0]+' · 官网历史价':others.length?`${markets[best.region][0]}${best.shop?'免税店':''} · ${uncertain?'预估最低':'已查最低'}`:'中国内地参考价';
   const toCompare=others.length?`已比较 ${count} 个其他地区${count>5?'，仅列最低的 5 个':''}`:missing.length?'最新汇率暂不可用，以下仅列官网原价':channel==='duty'?'未查到此版本的免税店公开价':'暂未查到同货号的境外门店价';
   const allColors=choices(p);
@@ -376,6 +524,7 @@ function detail(){
     <div class="channel">${[['all','全部渠道'],['retail','普通门店'],['duty','免税店']].map(([k,v])=>`<button data-channel="${k}" aria-pressed="${k===channel}">${v}</button>`).join('')}
       <label><input type="checkbox" id="deduct" ${includeTax?'checked':''}>计入退税及返点</label></div>
     ${info.length?`<p class="color-note">${html(info.join(''))}</p>`:''}
+    ${tripFocus(p,mainland,local,others)}
     <div class="quotes">
       <div class="quote columns"><span>购买地</span><span>官网原价</span><span>预计退税 / 返点</span><span>预计到手</span></div>
       ${rowView(mainland,mainland,others.length&&best===mainland)}
@@ -387,7 +536,7 @@ function detail(){
       ${p.note?`<p>${html(p.note)}</p>`:''}
       ${p.prices.some(q=>q[3]==='sanya')&&channel!=='retail'?`<p>中国三亚采用中免海南线上离岛免税报价，须符合离岛条件，线下价格及库存可能不同。中免标注「${html(p.prices.find(q=>q[3]==='sanya')[5])}」，按${p.brand==='cartier'?'系列、金属和规格匹配，未展示完整货号':'款号、材质和色号匹配'}。</p>`:''}
       ${p.prices.some(q=>q[0]==='kr'&&q[3])?'<p>韩国免税店为官网活动价快照，优惠可能已结束。划线价为免税原价，线上活动未确认可叠加普通团返点。</p>':''}
-      <p>品牌价格为官网快照，整理于 ${checkedAt} · ${fxLabel()} <button data-guide>比价说明 ${icon('link')}</button></p></div>`;
+      <p>官网报价整理于 ${p.brand==='buccellati'?'2026-12-28':checkedAt} · ${fxLabel()} <button data-guide>比价说明 ${icon('link')}</button></p></div>`;
   dialog.scrollTop=scroll;
   const selected=dialog.querySelector('[data-variant][aria-pressed=true]');
   if(selected){
@@ -432,7 +581,7 @@ function coverageInfo(){
     <details><summary>查看品牌与地区覆盖</summary>
     <table><thead><tr><th>品牌</th><th>内地</th><th>有其他报价</th><th>其他 ≥ 5 地</th><th>免税店</th></tr></thead><tbody>${rows.join('')}</tbody></table>
     <p>按货号去重，免税店计入所在地区。0 表示尚无匹配报价。</p>
-    <p>品类按官网商品目录和品名归类，仅展示有内地价的品类。包型按官网品名、系列和商品链接整理，部分款式有多个适用包型。</p>
+    <p>各品牌分别按官网目录、品名和商品页整理品类与系列，保留本站已收录的商品。包型可以重叠。布契拉提另按完整货号区分耳环与吊坠。没有核实系列的商品可从「全部」查看。</p>
     <p><a href="collection-report.csv" download="品牌补采与缺口.csv">补采情况与缺口</a>　<a href="category-coverage.csv" download="各品牌品类及官网示例.csv">品类与官网示例</a>　<a href="coverage.csv" download="各品牌地区报价覆盖.csv">下载各地区明细</a>　<a href="duty-free.csv" download="免税店报价及来源.csv">下载免税店报价及来源</a></p></details>`;
 }
 function explain(){
@@ -448,8 +597,9 @@ function explain(){
     ['https://www.globalblue.com/en/shoppers/how-to-shop-tax-free/destinations/norway/','挪威退税'],
   ];
   guide.innerHTML=`${closeBtn}<h2 id="guideTitle">比价说明</h2>
-  <h3>官网报价</h3><p>共 ${styleGroups.size.toLocaleString()} 款，涵盖 ${catalog.length.toLocaleString()} 个有中国内地官网价的货号，其中 ${catalog.filter(p=>p.prices.length>1).length.toLocaleString()} 个有其他地区报价。同款按所选版本独立比价。部分地区的价格来自官网目录，链接会打开相应列表。系列年份仅按官网明确标注收录，跨年系列取起始年。筛选年份时隐藏未标注商品。报价采集于 ${checkedAt}，点击渠道名称可查看原页。售罄、调价及地区限定款以官网为准。</p>
-  <p>同一地区取更低的渠道，内地以外最多显示 5 个地区。暂缺报价的地区不参与排序。</p>
+  <h3>官网报价</h3><p>共 ${styleGroups.size.toLocaleString()} 款，涵盖 ${catalog.length.toLocaleString()} 个有中国内地官网价的货号，其中 ${catalog.filter(p=>p.prices.length>1).length.toLocaleString()} 个有其他地区报价。同款按所选版本独立比价。部分地区的价格来自官网目录，链接会打开相应列表。系列年份仅按官网明确标注收录，跨年系列取起始年。筛选年份时隐藏未标注商品。基准目录采集于 ${checkedAt}。布契拉提于 2026-12-28 复核，部分价格来自品牌官网收录页，页面快照可能早于整理日期。点击渠道名称可查看原页。售罄、调价及地区限定款以官网为准。</p>
+  <p>同一地区取价低的渠道。内地价之外列出最便宜的 5 个地区，另标出所选目的地。缺报价的地区不参与排序。</p>
+  <h3>按目的地</h3><p>预计可省金额为内地官网价减去当地预计到手价。品牌按单款最高可省金额排序，不代表全品牌的平均折扣。选定品牌和品类后，先按具体货号算价，再取同款中价差最大的配色，最多列出 50 款。相同地区的普通门店和免税店取较低价。历史下架款、没有当地报价、无法换算和不比内地便宜的商品不上榜。若填过退税单，本次浏览将按填写的金额重算。</p>
   ${coverageInfo()}
   <h3>汇率与计算</h3><p>（官网原价 − 退税或返点）× 每百外币的人民币牌价 ÷ 100。使用${link(forex?.source||'https://www.boc.cn/sourcedb/whpj/','中国银行')}现汇卖出价原值计算，结果取整展示。冰岛克朗按${link('https://www.ecb.europa.eu/stats/eurofxref/eurofxref-daily.xml','欧洲央行')}同日人民币与冰岛克朗报价换算。本站每 15 分钟尝试更新一次，任务可能延迟。若更新失败，继续使用上次成功取得的牌价。中行时间为北京时间，冰岛克朗单独标注欧洲央行报价日期。</p>
   <div class="refresh"><span>${fxLabel()}</span><button data-refresh ${loading?'disabled':''}>${loading?'刷新中…':'重新读取'}</button></div>
@@ -492,7 +642,11 @@ async function refresh(){
   clearTimeout(refreshTimer);refreshTimer=setTimeout(refresh,60000);
 }
 for(const [key,[en,cn]] of Object.entries(houses))brand.add(new Option(`${cn} · ${en}`,key));
-brand.onchange=()=>{bagType=category=year.value='';limit=12;render()};
+const supported=Object.keys(markets).filter(k=>k!=='cn'&&catalog.some(p=>!p.archived&&p.prices.some(q=>q[0]===k)));
+for(const k of supported)where.add(new Option(markets[k][0],k));
+where.value='jp';
+where.onchange=()=>switchDestination(where.value);
+brand.onchange=()=>chooseHouse(brand.value);
 year.onchange=()=>{limit=12;render()};
 query.oninput=e=>{if(!e.isComposing)suggest()};
 query.onfocus=suggest;
@@ -518,7 +672,14 @@ document.addEventListener('click',e=>{
   }
   const button=e.target.closest('button');if(!button)return;
   const data=button.dataset;
-  if('home'in data)reset();
+  if(data.mode==='trip'){if(!destination)switchDestination(where.value)}
+  else if(data.mode==='search'){if(destination)reset()}
+  else if('expand'in data){expanded=!expanded;render()}
+  else if(data.rank){
+    const open=expanded;expanded=false;chooseHouse(data.rank);
+    if(open)$('#controls').scrollIntoView({block:'start'});
+  }
+  else if('home'in data)reset();
   else if('mine'in data)reset(true);
   else if('duty'in data){
     guide.close();
@@ -526,12 +687,13 @@ document.addEventListener('click',e=>{
     category=bagType=year.value=brand.value='';search('免税店');
   }
   else if('search'in data)search(data.search);
-  else if('type'in data){category=data.type;bagType='';limit=12;render()}
+  else if('type'in data){category=data.type;collection=bagType=year.value='';limit=12;render()}
   else if('bag'in data){bagType=data.bag;limit=12;render()}
+  else if('collection'in data){collection=data.collection;limit=12;render()}
   else if('close'in data)button.closest('dialog').close();
   else if(data.detail){if('suggest'in data)remember(query.value.trim());openItem(data.detail,'suggest'in data)}
   else if(data.variant)selectVariant(data.variant);
-  else if('revert'in data){refundSlips.delete(active.id);detail();dialog.scrollTop=0}
+  else if('revert'in data){receiptRevision++;refundSlips.delete(active.id);detail();dialog.scrollTop=0}
   else if(data.like)toggleLike(data.like);
   else if('more'in data){limit+=24;render()}
   else if('guide'in data)explain();
@@ -539,5 +701,11 @@ document.addEventListener('click',e=>{
   else if(data.channel){channel=data.channel;detail()}
   else if('erase'in data){visits=[];searches=[];write('visits',[]);write('queries',[]);render()}
 });
-term=query.value=(new URLSearchParams(location.search).get('q')||'').trim().slice(0,100);
+const params=new URLSearchParams(location.search);
+if(supported.includes(params.get('to'))){
+  destination=params.get('to');
+  if(Object.hasOwn(houses,params.get('brand')))brand.value=params.get('brand');
+  category=params.get('category')||'';bagType=params.get('kind')||'';collection=params.get('series')||'';
+  if(/^20[0-9]{2}$/.test(params.get('year')))year.add(new Option(params.get('year'),params.get('year'),true,true));
+}else term=query.value=(params.get('q')||'').trim().slice(0,100);
 render();refresh();

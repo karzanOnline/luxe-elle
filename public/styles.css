@@ -311,3 +311,151 @@ body:not(.compact) .intro{padding-top:0}
 .tax-slip button{align-self:end;padding:6px 12px;border-radius:17px;background:var(--blush)}
 
 .photo.miu-new img{width:100%;height:100%;object-fit:cover;filter:brightness(1.095)}
+
+/* Browse by house or destination */
+.mode{display:flex;justify-content:center;gap:30px;margin:0 auto 19px}
+.mode button{position:relative;min-height:36px;line-height:1.4;font-size:16px;font-weight:500;color:#79686e;letter-spacing:.05em}
+.mode button[aria-pressed=true]{color:#171416;font-weight:650}
+.mode button[aria-pressed=true]:after{content:"";height:2px;position:absolute;bottom:0;left:12%;right:12%;background:var(--wine)}
+h1:has(+.mode){margin-bottom:5px}
+.travel .intro{padding:8px 0 24px}
+.travel #quick{display:none}
+.trip-title{display:flex;align-items:center;justify-content:center;gap:.38em;font-size:clamp(26px,3.2vw,42px);letter-spacing:.05em;font-family:"Songti SC","STSong","Noto Serif CJK SC",serif;font-weight:500}
+.where{display:inline-flex;position:relative;align-items:center;border-bottom:1px solid currentColor;color:var(--wine);padding:0 .12em;gap:.15em;cursor:pointer}
+.where .icon{width:.65em;height:.65em;pointer-events:none}
+#whereLabel{display:flex;align-items:center;gap:.18em}
+#whereLabel .flag{width:.66em;height:.66em;border-radius:4px}
+#where{position:absolute;inset:0;width:100%;height:100%;opacity:0;font-size:16px}
+.where:focus-within{outline:2px solid var(--wine);outline-offset:4px}
+#basis,.trip-caption{color:#766269;font-size:14px;margin:12px auto 0}
+#leaders{max-width:1050px}
+.rank-list{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:0 26px;margin-top:24px}
+.rank-list button{position:relative;display:flex;justify-content:flex-start;gap:13px;padding:14px 10px;text-align:left;line-height:1.35;border-top:1px solid #e8dce1}
+.rank-list button:hover{background:#fff7f9}
+.rank-list button[aria-pressed=true]{background:linear-gradient(180deg,#fce5ec,transparent);color:var(--wine);border-color:var(--wine)}
+.rank-list i,.rank-num{font-family:Georgia,"Songti SC",serif;font-style:italic;font-variant-numeric:lining-nums}
+.rank-list i{font-size:32px;color:#ae7788;letter-spacing:-.055em;line-height:1.1}
+.rank-list button[aria-pressed=true] i{color:var(--wine)}
+.rank-list span{font-size:17px;font-weight:600}
+.rank-list small{display:block;color:#715660;font-weight:400;font-size:13px;margin-top:4px}
+.rank-list b{color:var(--wine);font-size:16px}
+#leaders [data-expand]{font-size:14px;color:var(--wine);margin:10px auto 0;min-height:32px}
+#leaders [data-expand] .icon{height:15px;width:15px}
+#leaders [aria-expanded=true] .icon{transform:rotate(180deg)}
+.trip-caption{margin:0 0 24px;display:flex;justify-content:space-between;align-items:center;gap:6px 16px;flex-wrap:wrap;color:#664953}
+.trip-caption button{text-decoration:underline;text-underline-offset:4px}
+.travel .card .primary b{font-size:20px}
+.travel .rank-num{position:absolute;left:14px;top:8px;font-size:23px;color:var(--wine)}
+.travel .card .ref em{font-size:15px;font-weight:600}
+.place-note{display:flex;align-items:center;flex-wrap:wrap;gap:6px;font-size:14px;color:var(--wine);margin-top:16px}
+.place-note strong{font-size:16px}
+.quote.picked{box-shadow:inset 3px 0 var(--wine);padding-left:10px}
+.quotes.extra-price{margin:8px 0 0}
+.house-menu{display:flex;align-items:flex-start;gap:5%;background:#fffafaed;border-block:1px solid #e4b6c1;padding:24px 3%;margin:0 0 28px}
+.menu-picture{flex:0 0 clamp(96px,10vw,136px)}
+.menu-picture .photo,.menu-picture .photo img{border-radius:0}
+.menu-picture .photo{aspect-ratio:1.14;background:linear-gradient(135deg,#f6edec,#faefef)}
+.menu-group{flex:1 1 0;min-width:0}
+.menu-group:last-child:not(:first-child){flex-grow:1.28}
+.menu-group h3{font-size:15px;letter-spacing:.16em;margin:0 0 10px}
+.menu-group>div{display:flex;align-items:center;gap:4px 22px;flex-wrap:wrap}
+.menu-group button{min-height:32px;color:#59474d;font-size:15px}
+.menu-group button[aria-pressed=true],.menu-group button:hover{color:var(--wine);text-decoration:underline;text-underline-offset:6px;text-decoration-thickness:1px}
+.menu-group button[aria-pressed=true]{font-weight:600}
+.material{font-size:13px;display:block;line-height:1.45;color:#654b55;margin-top:5px}
+.photo.reference{flex-direction:column;justify-content:center;gap:9px;color:#73525f;line-height:1.25}
+.reference>span{font:italic clamp(22px,2.1vw,32px)/1.2 Georgia,serif}
+.photo.reference small{font-size:12px;color:#76555f}
+.summary .photo.reference>span{font-size:16px}
+.summary .photo.reference small{font-size:10px}
+.travel #controls{position:relative;justify-content:space-between;margin-bottom:16px}
+.travel #categories{flex:1;max-width:none;justify-content:flex-start}
+.travel .sectiontitle{margin-bottom:19px}
+.travel #brandLabel{font-size:14px}
+body:has(.house-menu) #controls{position:relative;justify-content:flex-end;margin-bottom:16px}
+body:has(.house-menu) #categories{flex:1;max-width:none;justify-content:flex-start}
+@media(max-width:900px){
+  .rank-list{grid-template-columns:repeat(2,minmax(0,1fr));gap:0 16px}
+  .menu-picture{display:none}
+  .house-menu{gap:3%}
+}
+@media(max-width:700px){
+  h1:has(+.mode){margin-bottom:12px}
+  .mode{margin-bottom:14px;gap:24px}
+  .mode button{font-size:15px;min-height:33px}
+  .travel .intro{padding:0 0 14px}
+  #basis{max-width:92%;font-size:13px}
+  .rank-list{margin-top:17px;gap:0 10px}
+  .rank-list button{gap:9px;padding:11px 5px}
+  .rank-list i{font-size:23px}
+  .rank-list span{font-size:15px}
+  .rank-list small{font-size:12px}
+  .rank-list b{font-size:14px}
+  #leaders [data-expand]{margin:3px auto 0}
+  .travel .sectiontitle{height:auto;margin-bottom:12px}
+  .travel .sectiontitle h2{font-size:19px;flex-wrap:wrap}
+  .travel .rank-num{font-size:17px;left:4px;top:0}
+  .travel .card .primary b{font-size:16px}
+  .travel .card .ref em{font-size:13px}
+  .trip-caption{font-size:12px;margin-bottom:16px}
+  .house-menu{padding:12px 15px;display:grid;gap:8px;margin:0 0 18px}
+  .menu-group{display:grid;grid-template-columns:41px 1fr;gap:6px}
+  .menu-group h3{margin:0;font-size:14px;line-height:32px}
+  .menu-group>div{gap:2px 15px}
+  .menu-group button{font-size:14px;white-space:normal;text-align:left;line-height:1.3}
+  .material{font-size:12px}
+  .photo.reference small{font-size:11px}
+  .summary .photo.reference small:last-child{display:none}
+  .summary .photo.reference>span{font-size:13px}
+  .travel #controls,body:has(.house-menu) #controls{margin-bottom:11px}
+  .travel #categories,body:has(.house-menu) #categories{gap:17px;flex-basis:100%;max-width:100%;overflow:auto}
+  .travel #brandLabel{font-size:12px}
+}
+
+/* A compact, price-first list keeps the selected country in view. */
+.travel .grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 38px}
+.travel .card{border-top:1px solid #b1687e4d}
+.travel .card .open{display:grid;grid-template-columns:30px clamp(98px,9vw,126px) 1fr;column-gap:16px;grid-template-rows:auto auto auto auto auto;align-content:center;padding:20px 0}
+.travel .rank-num{position:static;grid-area:1/1/6/2;font-size:21px;align-self:center}
+.travel .card .photo{grid-area:1/2/6/3;align-self:center;aspect-ratio:1;border-radius:50% 50% 10px 10px}
+.travel .card .reference>span{font-size:16px;max-width:90%;text-align:center;overflow-wrap:anywhere}
+.travel .card .reference small:first-of-type{display:none}
+.travel .card .reference small{font-size:11px}
+.travel .card .card-line,.travel .card .name,.travel .card .primary,.travel .card .ref,.travel .card .material{grid-column:3;align-self:center}
+.travel .card .card-line{align-self:end;margin:0 0 3px}
+.travel .card strong{font-size:12px;letter-spacing:.04em;font-weight:500;color:#75525d}
+.travel .card .name{white-space:normal;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;font-weight:500;color:#29191e;font-size:16px;line-height:1.4}
+.travel .card .ref{margin:3px 0 0;align-self:start}
+.travel .card .primary{margin:7px 0 0;gap:6px 10px}
+.travel .card .primary b{font-size:20px}
+.travel .card .material{margin-top:3px}
+.travel .card .open:hover .name{color:var(--wine)}
+.travel .menu-picture{display:none}
+.travel .house-menu{padding:14px 22px;margin-bottom:18px}
+.travel .menu-group{display:flex;align-items:baseline;gap:24px}
+.travel .menu-group h3{flex-shrink:0;margin:0}
+.travel .trip-caption{margin:0 0 10px}
+@media(max-width:1020px){.travel .grid{grid-template-columns:1fr}}
+@media(max-width:700px){
+  .travel #controls:not(:has(#yearFilter:not([hidden]))) #categories,body:has(.house-menu) #controls:not(:has(#yearFilter:not([hidden]))) #categories{flex:1 1 0;gap:14px}
+  .travel .card .open{grid-template-columns:20px clamp(74px,21vw,100px) 1fr;gap:0 10px;padding:15px 0}
+  .travel .rank-num{font-size:16px}
+  .travel .card .name{font-size:14px}
+  .travel .card .ref,.travel .card .ref em{font-size:12px}
+  .travel .card .primary b{font-size:16px}
+  .travel .card .primary{margin-top:4px;gap:1px 7px}
+  .travel .card strong{font-size:11px}
+  .travel .card .reference>span{font-size:13px}
+  .travel .card .reference small{font-size:10px}
+  .travel .trip-caption{display:flex;gap:2px}
+  .travel .house-menu{padding:9px 13px;margin-bottom:10px}
+  .travel .menu-group{display:grid;gap:3px}
+  .travel .menu-group>div{gap:0 13px}
+  .travel .menu-group button{font-size:13px;min-height:29px}
+  .travel .sectiontitle{margin-bottom:10px}
+  .travel .mode{margin-bottom:7px}
+  .travel #basis{margin-top:9px}
+  .travel .rank-list{margin-top:12px}
+  .travel .rank-list button{padding:8px 5px}
+  .photo.reference>span{font-size:17px}
+}

@@ -21,6 +21,7 @@
   <script src="variants.js" defer></script>
   <script src="pricing.js" defer></script>
   <script src="previews.js" defer></script>
+  <script src="browse.js" defer></script>
   <script src="app.js" defer></script>
 </head>
 <body>
@@ -47,6 +48,15 @@
       <h1 aria-label="luxe elle">
         <span aria-hidden="true">luxe</span><img src="assets/bow.svg" alt=""><span aria-hidden="true">elle</span>
       </h1>
+      <nav class="mode" aria-label="比价方式">
+        <button data-mode="search" aria-pressed="true">搜商品</button>
+        <button data-mode="trip" aria-pressed="false">按目的地</button>
+      </nav>
+      <div id="trip" hidden>
+        <div class="trip-title">去<label class="where"><span id="whereLabel"></span><select id="where" aria-label="选择购买目的地"></select><svg class="icon"><use href="#i-down"/></svg></label>买什么</div>
+        <p id="basis">品牌按单款最高可省金额排序，已计入预计退税或免税优惠。</p>
+        <div id="leaders" class="wrap"></div>
+      </div>
       <form role="search" id="search" autocomplete="off">
         <svg class="icon"><use href="#i-search"/></svg>
         <input type="search" id="query" enterkeyhint="search" placeholder="搜索品牌、款式昵称或货号" aria-label="搜索品牌、款式昵称或货号" maxlength="100" aria-controls="suggestions" aria-autocomplete="list">
