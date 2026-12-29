@@ -3,13 +3,14 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-  <meta name="theme-color" content="#ffffff">
+  <meta name="theme-color" content="#fffdfd">
   <meta name="description" content="按品牌、昵称、款式或货号搜索奢侈品，比较不同国家和地区的标价与退税后估价。">
   <meta name="robots" content="noindex,nofollow,noarchive">
   <meta name="referrer" content="no-referrer">
   <title>luxe elle</title>
   <link rel="icon" href="assets/bow.svg">
-  <link rel="preload" href="assets/bow.svg" as="image">
+  <link rel="preload" href="assets/paris-edition.webp" as="image" fetchpriority="high">
+  <link rel="preload" href="assets/bodoni.ttf" as="font" type="font/ttf" crossorigin>
   <link rel="stylesheet" href="styles.css">
   <script src="inventory.js" defer></script>
   <script src="quotes.js" defer></script>
@@ -36,54 +37,65 @@
     <symbol id="i-link" viewBox="0 0 24 24"><path d="M6 18 18 6M6 6h12v12"/></symbol>
     <symbol id="i-check" viewBox="0 0 24 24"><path d="M4 12.5 9.5 18 20 6"/></symbol>
     <symbol id="i-glint" viewBox="0 0 24 28"><path fill="currentColor" stroke="none" d="M12 0C13 10 14.5 12 24 14 14.5 15.5 13 18 12 28 11 18 9.5 15.5 0 14 9.5 12 11 10 12 0Z"/></symbol>
+    <symbol id="i-pin" viewBox="0 0 24 24"><path d="M20 10c0 5.1-8 12-8 12S4 15.1 4 10a8 8 0 1 1 16 0Z"/><circle cx="12" cy="10" r="2.7"/></symbol>
+    <symbol id="i-filters" viewBox="0 0 24 24"><path d="M2 7h4m5 0h11M2 17h11m5 0h4"/><circle cx="8.5" cy="7" r="2.5"/><circle cx="15.5" cy="17" r="2.5"/></symbol>
   </svg>
 
   <header class="wrap">
     <button data-guide aria-label="比价说明"><svg class="icon"><use href="#i-world"/></svg><span>比价说明</span></button>
-    <button class="logo" data-home aria-label="luxe elle 首页">luxe elle</button>
+    <button class="logo" data-home aria-label="luxe elle 首页">
+      <svg viewBox="0 0 64 40" aria-hidden="true"><path d="M30 17C23 10 13 3 8 6 3 9 3 24 9 25c4 1 14-1 21-5M34 17C40 11 53 2 57 6c4 4 4 17-1 19-5 2-15-2-22-5M29 16q3-2 6 0l-1 6q-2 1-4 0ZM30 21c-4 8-7 12-15 15m19-15c3 8 8 12 15 14M17 15l12 4m6 0 12-5"/></svg>
+    </button>
     <button data-mine aria-label="我的心动"><svg class="icon"><use href="#i-bookmark"/></svg><span>我的心动</span></button>
   </header>
   <main>
     <section class="intro" aria-label="全球奢品比价">
-      <h1 aria-label="luxe elle">
-        <span aria-hidden="true">luxe</span><img src="assets/bow.svg" alt=""><span aria-hidden="true">elle</span>
-      </h1>
-      <nav class="mode" aria-label="比价方式">
-        <button data-mode="search" aria-pressed="true">搜商品</button>
-        <button data-mode="trip" aria-pressed="false">按目的地</button>
-      </nav>
-      <div id="trip" hidden>
-        <div class="trip-title">去<label class="where"><span id="whereLabel"></span><select id="where" aria-label="选择购买目的地"></select><svg class="icon"><use href="#i-down"/></svg></label>买什么</div>
-        <p id="basis">品牌按单款最高可省金额排序，已计入预计退税或免税优惠。</p>
-        <div id="leaders" class="wrap"></div>
-      </div>
-      <form role="search" id="search" autocomplete="off">
-        <svg class="icon"><use href="#i-search"/></svg>
-        <input type="search" id="query" enterkeyhint="search" placeholder="搜索品牌、款式昵称或货号" aria-label="搜索品牌、款式昵称或货号" maxlength="100" aria-controls="suggestions" aria-autocomplete="list">
-        <button type="button" id="clear" hidden aria-label="清空搜索"><svg class="icon"><use href="#i-x"/></svg></button>
-        <button type="submit">全球比价<svg class="icon"><use href="#i-arrow"/></svg></button>
+      <h1><button data-home aria-label="luxe elle 首页">luxe <i>elle<svg viewBox="0 0 198 25" aria-hidden="true"><path d="M2 19Q75 -1 190 7C165 4 84 11 57 20"/></svg></i></button></h1>
+      <form role="search" id="search" autocomplete="off" aria-label="按目的地、品牌和款式比价">
+        <label class="field">
+          <svg class="icon pin"><use href="#i-pin"/></svg>
+          <span id="whereLabel">全部目的地</span>
+          <select id="where" aria-label="选择购买目的地"><option value="">全部目的地</option></select>
+          <svg class="icon down"><use href="#i-down"/></svg>
+        </label>
+        <label class="field">
+          <span id="brandLabel">全部品牌</span>
+          <select id="brand" aria-label="按品牌筛选"><option value="">全部品牌</option></select>
+          <svg class="icon down"><use href="#i-down"/></svg>
+        </label>
+        <div class="keyword">
+          <input type="search" id="query" enterkeyhint="search" placeholder="搜索款式、昵称或货号" aria-label="搜索品牌、款式昵称或货号" maxlength="100" aria-controls="suggestions" aria-autocomplete="list">
+          <button type="button" id="clear" hidden aria-label="清空关键词"><svg class="icon"><use href="#i-x"/></svg></button>
+          <button type="submit" aria-label="搜索比价"><svg class="icon"><use href="#i-search"/></svg><span>比价</span></button>
+        </div>
         <div id="suggestions" hidden></div>
       </form>
       <div id="quick"></div>
     </section>
-    <div class="shelf" id="shelf">
-      <div class="wrap">
-        <div id="controls">
-          <div id="categories" aria-label="按品类筛选"></div>
-          <label class="select" id="yearFilter" hidden>
-            <select id="year" aria-label="按官网系列年份筛选"></select>
-            <svg class="icon"><use href="#i-down"/></svg>
-          </label>
-          <label class="select">
-            <span id="brandLabel" aria-hidden="true">全部品牌</span>
-            <select id="brand" aria-label="按品牌筛选"><option value="">全部品牌</option></select>
-            <svg class="icon"><use href="#i-down"/></svg>
-          </label>
-        </div>
-        <div id="results" aria-live="polite"></div>
+    <div class="wrap shelf" id="shelf">
+      <div id="personal" hidden></div>
+      <div id="leaders" hidden></div>
+      <div id="controls">
+        <div id="heading" class="sectiontitle"></div>
+        <div id="categories" role="group" aria-label="按品类筛选"></div>
+        <button id="refine" aria-haspopup="dialog" aria-controls="filters" hidden>
+          <svg class="icon"><use href="#i-filters"/></svg><span>筛选</span>
+        </button>
       </div>
+      <div id="results"></div>
     </div>
   </main>
+  <dialog id="filters" aria-labelledby="filterTitle">
+    <div class="filter-head">
+      <h2 id="filterTitle">筛选</h2>
+      <button data-close aria-label="取消筛选"><svg class="icon"><use href="#i-x"/></svg></button>
+    </div>
+    <div class="filter-body">
+      <div id="facets"></div>
+      <label id="yearFilter" hidden>系列年份<select id="year" aria-label="按官网系列年份筛选"></select></label>
+    </div>
+    <div class="apply"><button data-reset>重置</button><button data-apply>查看结果</button></div>
+  </dialog>
   <footer class="wrap">
     <span>© luxe elle</span>
     <button id="fx" data-guide>读取中行牌价中…</button>
